@@ -19,19 +19,18 @@
   "scripts": {
     "build": "node scripts/build-pako.js",
     "postinstall": "npm run build",
-    "lint": "eslint --no-warn-ignored *.js",
-    "lint:fix": "eslint --no-warn-ignored *.js --fix",
-    "format": "prettier --write '*.{js,json,css,html,md}'",
-    "format:check": "prettier --check '*.{js,json,css,html,md}'",
+    "lint": "node scripts/check-classic-syntax.js && oxlint *.js",
+    "lint:fix": "node scripts/check-classic-syntax.js && oxlint *.js --fix",
+    "format": "oxfmt --write '*.{js,json,css,html,md}'",
+    "format:check": "oxfmt --check '*.{js,json,css,html,md}'",
     "check": "npm run lint && npm run format:check"
   },
   "dependencies": {
     "pako": "^2.1.0"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint": "^10.1.0",
-    "globals": "^17.4.0",
-    "prettier": "^3.8.1"
+    "acorn": "8.18.0",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0"
   }
 }

@@ -20,8 +20,8 @@ jobs:
 
       - run: npm ci
 
-      - name: ESLint
+      - name: Oxlint
         run: npm run lint
 
-      - name: Prettier
+      - name: Oxfmt
         run: npm run format:check
