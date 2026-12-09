@@ -19,8 +19,8 @@
   "scripts": {
     "build": "node scripts/build-pako.js",
     "postinstall": "npm run build",
-    "lint": "oxlint *.js",
-    "lint:fix": "oxlint *.js --fix",
+    "lint": "node scripts/check-classic-syntax.js && oxlint *.js",
+    "lint:fix": "node scripts/check-classic-syntax.js && oxlint *.js --fix",
     "format": "oxfmt --write '*.{js,json,css,html,md}'",
     "format:check": "oxfmt --check '*.{js,json,css,html,md}'",
     "check": "npm run lint && npm run format:check"
@@ -29,6 +29,7 @@
     "pako": "^2.1.0"
   },
   "devDependencies": {
+    "acorn": "8.18.0",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0"
   }

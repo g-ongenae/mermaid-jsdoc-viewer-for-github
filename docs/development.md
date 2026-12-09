@@ -24,7 +24,7 @@ To upgrade pako, change its version in `package.json` and run `npm install`.
 npm run build          # regenerate pako_deflate.min.js and PAKO_LICENSE
 npm run check          # lint + format check, as in CI
 npm run lint           # oxlint
-npm run lint:fix       # oxlint --fix
+npm run lint:fix       # check classic script syntax, then run Oxlint fixes
 npm run format         # oxfmt --write
 npm run format:check   # oxfmt --check
 ```
