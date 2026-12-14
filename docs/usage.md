@@ -11,7 +11,7 @@ leaving the page.
 | Page | Example |
 | --- | --- |
 | Source file ("blob") | `github.com/org/repo/blob/main/src/foo.ts` |
-| Pull request, **Files changed** tab | `github.com/org/repo/pull/42/files` |
+| Pull request, **Files changed** tab | `github.com/org/repo/pull/42/changes` or `github.com/org/repo/pull/42/files` |
 | Commit | `github.com/org/repo/commit/<sha>` |
 | Compare | `github.com/org/repo/compare/main...feature` |
 
