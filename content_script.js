@@ -244,28 +244,8 @@
   }
 
   // ── Diff pages (PR "Files changed", commit and compare diffs) ───────────
-  // GitHub currently serves three diff markups, all `<table>`-based with one
-  // `<tr>` per line, and all handled by the same three helpers below:
-  //  1. PR "Files changed" (React) — file container
-  //     `<div role="region" id="diff-<hash>" aria-labelledby="heading-...">`
-  //     (path = the heading's `<code>` text); rows `tr.diff-line-row`; line
-  //     numbers as `td.new-diff-line-number[data-diff-side][data-line-number]`
-  //     (a cell exists only for the sides that have a number); text in
-  //     `td.diff-text-cell .diff-text-inner`.
-  //  2. Commit pages (React) — same container minus the `id`, same rows and
-  //     text cell, but two attribute-less `td.diff-line-number` cells (left,
-  //     then right) with the number as text and an empty cell for the
-  //     missing side.
-  //  3. Compare pages (classic server-rendered) — file container
-  //     `div.file[data-tagsearch-path]` holding a `table.diff-table`; plain
-  //     `<tr>` rows; two `td.blob-num` cells (left, then right) carrying
-  //     `data-line-number` when that side has one (hunk rows carry "...");
-  //     text in `td.blob-code` (or its `.blob-code-inner` child). The `+`/`-`
-  //     markers are CSS-generated from `data-code-marker`, so they never
-  //     appear in `textContent`.
-  // In every layout a context row has a number on both sides, so asking for
-  // `'left'` reconstructs the old content and `'right'` the new content.
-
+  // React diffs expose the path in the region heading. Classic diffs put
+  // it on the file container itself. See docs/architecture.md for layouts.
   function getDiffFileContainers() {
     const containers = [];
     document.querySelectorAll('div[role="region"][aria-labelledby]').forEach((root) => {
@@ -285,32 +265,34 @@
   }
 
   function getDiffRows(root) {
-    return root.querySelectorAll('tr.diff-line-row, table.diff-table tr');
+    return root.querySelectorAll('table[data-diff-anchor] > tbody > tr, tr.diff-line-row, table.diff-table tr');
   }
 
   // Resolves a row's line-number cell for one side (`'left'` = old file,
   // `'right'` = new file) as `{ cell, lineNumber }`, or null when the row
   // has no number on that side (a pure addition/deletion, or a hunk header).
   function getRowLineNumber(row, side) {
-    const attrCell = row.querySelector(`td.new-diff-line-number[data-diff-side="${side}"][data-line-number]`);
+    // Current PRs also put side and line number on the source cell.
+    const attrCell = row.querySelector(
+      `td:is([data-diff-cell="line-number"], .new-diff-line-number)[data-diff-side="${side}"][data-line-number]`,
+    );
     if (attrCell) {
       const n = parseInt(attrCell.getAttribute('data-line-number'), 10);
       return Number.isNaN(n) ? null : { cell: attrCell, lineNumber: n };
     }
-    const cells = row.querySelectorAll('td.diff-line-number, td.blob-num');
-    if (cells.length < 2) return null;
-    const cell = cells[side === 'left' ? 0 : 1];
+    // Split rows have two number/text pairs, with placeholders for an
+    // absent side. Unified rows have two numbers and one shared text cell.
+    const cell = row.cells[side === 'left' ? 0 : row.cells.length === 4 ? 2 : 1];
+    if (!cell?.matches('td.diff-line-number, td.blob-num')) return null;
     const raw = cell.hasAttribute('data-line-number') ? cell.getAttribute('data-line-number') : cell.textContent;
     const n = parseInt(raw.trim(), 10);
     return Number.isNaN(n) ? null : { cell, lineNumber: n };
   }
 
-  function getRowText(row) {
-    const reactText = row.querySelector('td.diff-text-cell .diff-text-inner');
-    if (reactText) return reactText.textContent ?? '';
-    const classicCell = row.querySelector('td.blob-code');
-    if (!classicCell) return '';
-    return (classicCell.querySelector('.blob-code-inner') ?? classicCell).textContent ?? '';
+  function getRowText(row, side) {
+    const cell = row.cells.length === 4 && side === 'left' ? row.cells[1] : row.cells[row.cells.length - 1];
+    const inner = cell.querySelector('[data-diff-text-inner], .diff-text-inner, .blob-code-inner');
+    return inner?.textContent ?? (cell.matches('td.blob-code') ? cell.textContent : '');
   }
 
   // Entries carry the row (for `extractDiffOldCode`) and the side's
@@ -320,7 +302,7 @@
     getDiffRows(root).forEach((row) => {
       const num = getRowLineNumber(row, side);
       if (!num) return;
-      entries.push({ lineNumber: num.lineNumber, text: getRowText(row), row, numCell: num.cell });
+      entries.push({ lineNumber: num.lineNumber, text: getRowText(row, side), row, numCell: num.cell });
     });
     return entries;
   }
