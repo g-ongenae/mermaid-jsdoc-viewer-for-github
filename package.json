@@ -23,13 +23,15 @@
     "lint:fix": "node scripts/check-classic-syntax.js && oxlint *.js --fix",
     "format": "oxfmt --write '*.{js,json,css,html,md}'",
     "format:check": "oxfmt --check '*.{js,json,css,html,md}'",
-    "check": "npm run lint && npm run format:check"
+    "check": "npm run lint && npm run format:check",
+    "knip": "knip"
   },
   "dependencies": {
     "pako": "^2.1.0"
   },
   "devDependencies": {
     "acorn": "8.18.0",
+    "knip": "^6.56.2",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0"
   }
