@@ -25,3 +25,4 @@ jobs:
 
       - name: Oxfmt
         run: npm run format:check
+      - run: npm run knip
